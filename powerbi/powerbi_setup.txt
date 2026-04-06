@@ -1,0 +1,116 @@
+# Power BI Setup Guide — US Payroll Dashboard
+# ============================================================
+# Connect Power BI Desktop to Snowflake and build dashboards
+
+
+## STEP 1: Connect Power BI to Snowflake
+# -----------------------------------------------
+# 1. Open Power BI Desktop
+# 2. Home → Get Data → Snowflake
+# 3. Enter:
+#    Server:    <your-account>.snowflakecomputing.com
+#    Warehouse: PAYROLL_WH
+#    Database:  PAYROLL_DB
+#    Schema:    ANALYTICS
+# 4. Select these tables/views:
+#    - FACT_PAYROLL
+#    - DIM_EMPLOYEE
+#    - DIM_DATE
+#    - VW_PAYROLL_BY_DEPARTMENT
+#    - VW_PAYROLL_TREND
+#    - VW_SALARY_EQUITY
+#    - VW_PAYROLL_BY_STATE
+#    - VW_TOP_EARNERS
+
+
+## STEP 2: Set Relationships in Model View
+# -----------------------------------------------
+# FACT_PAYROLL[employee_id]  → DIM_EMPLOYEE[employee_id]   (Many-to-One)
+# FACT_PAYROLL[date_key]     → DIM_DATE[date_key]           (Many-to-One)
+
+
+## STEP 3: DAX Measures
+# -----------------------------------------------
+# Add these in Power BI → New Measure
+
+
+Total Gross Pay = SUM(FACT_PAYROLL[gross_pay])
+
+Total Net Pay = SUM(FACT_PAYROLL[net_pay])
+
+Total Headcount = DISTINCTCOUNT(FACT_PAYROLL[employee_id])
+
+Avg Annual Salary = AVERAGE(DIM_EMPLOYEE[annual_salary])
+
+Total Tax Withheld =
+    SUM(FACT_PAYROLL[federal_tax]) + SUM(FACT_PAYROLL[state_tax])
+
+Total 401k Contributions = SUM(FACT_PAYROLL[retirement_401k])
+
+Effective Tax Rate % =
+    DIVIDE(
+        SUM(FACT_PAYROLL[federal_tax]) + SUM(FACT_PAYROLL[state_tax]),
+        SUM(FACT_PAYROLL[gross_pay]),
+        0
+    ) * 100
+
+Payroll Cost per Employee =
+    DIVIDE([Total Gross Pay], [Total Headcount], 0)
+
+YTD Gross Pay = SUM(FACT_PAYROLL[ytd_gross_pay])
+
+Active Employees =
+    CALCULATE(
+        DISTINCTCOUNT(DIM_EMPLOYEE[employee_id]),
+        DIM_EMPLOYEE[employment_status] = "Active"
+    )
+
+Gender Pay Gap % =
+    VAR AvgMale =
+        CALCULATE(AVERAGE(DIM_EMPLOYEE[annual_salary]),
+                  DIM_EMPLOYEE[gender] = "Male")
+    VAR AvgFemale =
+        CALCULATE(AVERAGE(DIM_EMPLOYEE[annual_salary]),
+                  DIM_EMPLOYEE[gender] = "Female")
+    RETURN
+        DIVIDE(AvgMale - AvgFemale, AvgMale, 0) * 100
+
+
+## STEP 4: Suggested Dashboard Pages
+# -----------------------------------------------
+
+### PAGE 1 — Executive Summary
+# - KPI Cards: Total Headcount, Total Gross Pay, Total Net Pay, Avg Salary
+# - Bar chart: Gross Pay by Department
+# - Line chart: Payroll Trend (monthly)
+# - Donut: Employment Type breakdown (Full-Time / Part-Time / Contract)
+
+### PAGE 2 — Department Breakdown
+# - Table: VW_PAYROLL_BY_DEPARTMENT (all columns)
+# - Clustered bar: Avg Salary by Department
+# - Treemap: Headcount by Department
+# - Slicer: Department filter
+
+### PAGE 3 — Geographic View
+# - Filled Map: Total Gross Pay by State (use State column)
+# - Bar: Top 10 States by Headcount
+# - Slicer: State filter
+
+### PAGE 4 — Compensation & Equity
+# - Clustered bar: Avg Salary by Gender per Department
+# - KPI Card: Gender Pay Gap %
+# - Bar: Salary Band Distribution
+# - Matrix: Ethnicity × Department headcount
+
+### PAGE 5 — Individual Employee Detail
+# - Table: VW_TOP_EARNERS
+# - Slicer: Department, State, Employment Type
+# - Cards: Selected employee gross pay, net pay, 401k, tax rate
+
+
+## STEP 5: Schedule Automatic Refresh
+# -----------------------------------------------
+# 1. Publish the .pbix to Power BI Service (app.powerbi.com)
+# 2. Go to Dataset Settings → Scheduled Refresh
+# 3. Set to refresh every 2 weeks (matching Airflow schedule)
+# 4. Configure Snowflake gateway credentials

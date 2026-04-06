@@ -1,0 +1,216 @@
+# ============================================================
+# AIRFLOW ORCHESTRATION — STEP-BY-STEP GUIDE
+# US Payroll ETL Pipeline
+# ============================================================
+
+
+## WHAT IS AIRFLOW?
+# Apache Airflow is an open-source workflow orchestration tool.
+# You write pipelines as Python code (called DAGs).
+# It schedules, monitors, retries, and alerts on every task.
+
+
+## ─────────────────────────────────────────────────────────
+## PART 1: INSTALL AIRFLOW
+## ─────────────────────────────────────────────────────────
+
+# Option A: Install locally (simplest for dev/demo)
+pip install "apache-airflow==2.8.0" \
+    --constraint "https://raw.githubusercontent.com/apache/airflow/constraints-2.8.0/constraints-3.10.txt"
+
+pip install apache-airflow-providers-amazon
+pip install apache-airflow-providers-snowflake
+
+# Initialize the Airflow database
+airflow db init
+
+# Create an admin user
+airflow users create \
+    --username admin \
+    --firstname Payroll \
+    --lastname Admin \
+    --role Admin \
+    --email admin@yourcompany.com \
+    --password yourpassword
+
+# Option B: Docker Compose (recommended for production-like setup)
+# Download official docker-compose.yaml:
+# curl -LfO 'https://airflow.apache.org/docs/apache-airflow/stable/docker-compose.yaml'
+# docker-compose up -d
+
+
+## ─────────────────────────────────────────────────────────
+## PART 2: SET UP DAG FOLDER
+## ─────────────────────────────────────────────────────────
+
+# Copy your DAG file to Airflow's DAGs folder
+cp airflow/payroll_etl_dag.py ~/airflow/dags/
+
+# Copy the SQL file (DAG references it)
+mkdir -p ~/airflow/dags/sql
+cp sql/3_transform_load.sql ~/airflow/dags/sql/
+
+# Copy payroll data
+mkdir -p /opt/airflow/data
+cp data/us_payroll_data.csv /opt/airflow/data/
+
+
+## ─────────────────────────────────────────────────────────
+## PART 3: START AIRFLOW
+## ─────────────────────────────────────────────────────────
+
+# Terminal 1: Start the web server (UI at http://localhost:8080)
+airflow webserver --port 8080
+
+# Terminal 2: Start the scheduler (runs your DAGs)
+airflow scheduler
+
+
+## ─────────────────────────────────────────────────────────
+## PART 4: CONFIGURE CONNECTIONS IN AIRFLOW UI
+## ─────────────────────────────────────────────────────────
+
+# Go to: http://localhost:8080 → Admin → Connections
+
+# CONNECTION 1: AWS (S3)
+# ──────────────────────
+# Conn Id:   aws_default
+# Conn Type: Amazon Web Services
+# Extra:     {"aws_access_key_id": "YOUR_KEY",
+#             "aws_secret_access_key": "YOUR_SECRET",
+#             "region_name": "us-east-1"}
+
+# CONNECTION 2: Snowflake
+# ───────────────────────
+# Conn Id:       snowflake_default
+# Conn Type:     Snowflake
+# Host:          <your-account>.snowflakecomputing.com
+# Schema:        RAW
+# Login:         your_snowflake_user
+# Password:      your_snowflake_password
+# Extra:         {"account": "your-account",
+#                 "warehouse": "PAYROLL_WH",
+#                 "database": "PAYROLL_DB",
+#                 "role": "SYSADMIN"}
+
+# CONNECTION 3: Email (for alerts)
+# ─────────────────────────────────
+# In airflow.cfg, set:
+#   [smtp]
+#   smtp_host = smtp.gmail.com
+#   smtp_starttls = True
+#   smtp_ssl = False
+#   smtp_user = yourmail@gmail.com
+#   smtp_password = your_app_password
+#   smtp_port = 587
+#   smtp_mail_from = yourmail@gmail.com
+
+
+## ─────────────────────────────────────────────────────────
+## PART 5: ENABLE AND RUN THE DAG
+## ─────────────────────────────────────────────────────────
+
+# In the Airflow UI (http://localhost:8080):
+
+# 1. Find DAG: "us_payroll_etl_pipeline"
+# 2. Toggle the DAG ON (blue toggle switch)
+# 3. Click ▶ (Trigger DAG) to run manually for testing
+# 4. Click on the DAG name → Graph View to see task flow
+# 5. Click any task box → Log to see live output
+
+# OR trigger from command line:
+airflow dags trigger us_payroll_etl_pipeline
+
+
+## ─────────────────────────────────────────────────────────
+## PART 6: UNDERSTAND THE DAG SCHEDULE
+## ─────────────────────────────────────────────────────────
+
+# Schedule: "0 6 1,15 * *"
+# This means: Run at 6:00 AM on the 1st and 15th of every month
+# (matching a typical biweekly US payroll cycle)
+
+# Cron breakdown:
+# ┌───── minute (0)
+# │ ┌─── hour (6 = 6 AM)
+# │ │ ┌─ day of month (1,15)
+# │ │ │  ┌ month (* = every month)
+# │ │ │  │ ┌ day of week (* = any)
+# 0 6 1,15 * *
+
+
+## ─────────────────────────────────────────────────────────
+## PART 7: MONITOR THE PIPELINE
+## ─────────────────────────────────────────────────────────
+
+# In Airflow UI:
+# → DAGs view:      See schedule, last run, success/fail status
+# → Graph view:     Visual DAG with colored task states
+# → Gantt view:     See how long each task takes
+# → Task logs:      Click any task → Log for full output
+# → Browse → Task Instances: Full history of every task run
+
+# Task states:
+# 🟢 success   → Task completed OK
+# 🔴 failed    → Task errored (check logs)
+# 🟡 running   → Currently executing
+# ⬜ upstream_failed → A parent task failed
+# 🔵 skipped   → Branch operator skipped this path
+
+
+## ─────────────────────────────────────────────────────────
+## PART 8: BRANCHING LOGIC (ROW COUNT CHECK)
+## ─────────────────────────────────────────────────────────
+
+# After Snowpipe ingestion, the DAG checks:
+# IF ingested_rows >= source_rows × 98% → run_transformations
+# ELSE                                  → alert_row_count_mismatch + end
+
+# This is implemented with Airflow's BranchPythonOperator.
+# It's a data quality gate — the pipeline won't transform bad data.
+
+
+## ─────────────────────────────────────────────────────────
+## PART 9: XCOM — PASSING DATA BETWEEN TASKS
+## ─────────────────────────────────────────────────────────
+
+# Tasks share data via XCom (cross-communication):
+# context["ti"].xcom_push(key="s3_key", value=s3_key)
+# s3_key = context["ti"].xcom_pull(key="s3_key", task_ids="upload_to_s3")
+
+# You can view XCom values in: Admin → XComs
+
+
+## ─────────────────────────────────────────────────────────
+## PART 10: PRODUCTION TIPS
+## ─────────────────────────────────────────────────────────
+
+# 1. Use Astronomer (astro.io) or MWAA (AWS Managed Airflow) for managed hosting
+# 2. Store secrets in Airflow Secrets Backend (AWS Secrets Manager)
+# 3. Use DockerOperator or KubernetesPodOperator for isolated task execution
+# 4. Add SLAs to tasks: sla=timedelta(hours=2)
+# 5. Set task_concurrency limits if Snowflake has compute constraints
+# 6. Use pools to control concurrent Snowflake connections
+
+
+## ─────────────────────────────────────────────────────────
+## QUICK REFERENCE COMMANDS
+## ─────────────────────────────────────────────────────────
+
+# List all DAGs
+airflow dags list
+
+# Trigger a DAG run
+airflow dags trigger us_payroll_etl_pipeline
+
+# Check DAG run status
+airflow dags list-runs -d us_payroll_etl_pipeline
+
+# Test a single task (without dependencies)
+airflow tasks test us_payroll_etl_pipeline validate_source 2024-01-15
+
+# Clear a failed task to retry
+airflow tasks clear us_payroll_etl_pipeline -t run_transformations
+
+# Pause a DAG
+airflow dags pause us_payroll_etl_pipeline

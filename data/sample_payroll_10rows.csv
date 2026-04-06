@@ -1,0 +1,11 @@
+employee_id,first_name,last_name,gender,ethnicity,state,department,job_title,employment_type,employment_status,hire_date,pay_period_start,pay_period_end,annual_salary,hourly_rate,hours_worked,gross_pay,federal_tax,state_tax,social_security,medicare,health_insurance_deduction,retirement_401k,total_deductions,net_pay,ytd_gross_pay
+770487,Christopher,Garcia,Male,Hispanic,FL,Operations,Ops Director,Full-Time,Active,2018-02-05,2024-10-07,2024-10-20,68084.67,32.73,80,2618.4,576.05,130.92,162.34,37.97,211.86,187.82,1306.96,1311.44,2618.4
+216739,Anthony,Martin,Male,Other,MI,Marketing,Marketing Director,Full-Time,Active,2015-03-12,2024-02-12,2024-02-25,90706.98,43.61,80,3488.8,767.54,174.44,216.31,50.59,384.74,214.12,1807.74,1681.06,34888.0
+126225,Andrew,Taylor,Male,Hispanic,MA,HR,Compensation Analyst,Full-Time,Active,2022-11-18,2024-08-12,2024-08-25,75530.23,36.31,80,2904.8,639.06,145.24,180.1,42.12,398.37,154.41,1559.3,1345.5,26143.2
+877572,Lisa,Brown,Female,White,MI,Marketing,Marketing Director,Full-Time,Active,2021-08-11,2024-09-23,2024-10-06,69365.57,33.35,80,2668.0,586.96,133.4,165.42,38.69,395.44,131.68,1451.59,1216.41,53360.0
+388389,Daniel,Garcia,Male,Asian,CA,HR,HR Manager,Full-Time,Terminated,2018-04-11,2024-02-26,2024-03-10,57594.98,27.69,80,2215.2,487.34,110.76,137.34,32.12,118.21,74.91,960.68,1254.52,46519.2
+356787,Emily,Anderson,Female,White,CO,Marketing,SEO Specialist,Full-Time,Active,2020-05-10,2024-02-26,2024-03-10,68827.28,33.09,80,2647.2,582.38,132.36,164.13,38.38,120.55,253.8,1291.6,1355.6,7941.6
+334053,Patricia,Jones,Female,Hispanic,MI,Customer Success,CS Manager,Full-Time,On Leave,2019-09-01,2024-11-04,2024-11-17,64749.31,31.13,80,2490.4,547.89,124.52,154.4,36.11,497.57,95.36,1455.85,1034.55,49808.0
+246316,Mark,Anderson,Male,White,GA,Product,Scrum Master,Full-Time,Active,2017-05-01,2024-11-04,2024-11-17,125892.46,60.53,80,4842.4,1065.33,242.12,300.23,70.21,343.85,396.14,2417.88,2424.52,33896.8
+872246,Paul,Williams,Male,White,CA,Sales,Account Executive,Full-Time,Terminated,2018-03-26,2024-05-20,2024-06-02,112043.4,53.87,80,4309.6,948.11,215.48,267.2,62.49,287.96,139.13,1920.37,2389.23,99120.8
+207473,Michelle,White,Female,Black,GA,HR,Recruiter,Full-Time,Active,2016-08-05,2024-01-29,2024-02-11,63488.57,30.52,80,2441.6,537.15,122.08,151.38,35.4,159.6,118.65,1124.26,1317.34,4883.2
