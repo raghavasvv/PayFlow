@@ -1,11 +1,11 @@
-# 🇺🇸 US Payroll Data Engineering — ETL Project
+# US Payroll Data Engineering — ETL Project
 
 > **An end-to-end Extract, Transform and Load (ETL) pipeline for US Payroll data  
 > using Amazon S3, Snowpipe, Snowflake, Apache Airflow, and Power BI.**
 
 ---
 
-## 📐 Architecture
+## Architecture
 
 ```
 ┌─────────────────┐     ┌──────────────┐     ┌─────────────┐     ┌──────────────────┐     ┌──────────────────┐
@@ -23,7 +23,7 @@
 
 ---
 
-## 📂 Project Structure
+##  Project Structure
 
 ```
 us_payroll_etl_project/
@@ -50,34 +50,7 @@ us_payroll_etl_project/
 
 ---
 
-## 📊 Dataset — US Payroll (1,000 rows)
-
-| Column | Description |
-|--------|-------------|
-| `employee_id` | Unique employee identifier |
-| `first_name`, `last_name` | Employee name |
-| `gender`, `ethnicity` | Demographics (for equity reporting) |
-| `state` | US state (CA, TX, NY, FL...) |
-| `department` | Engineering, Sales, Finance, HR... |
-| `job_title` | Role within department |
-| `employment_type` | Full-Time / Part-Time / Contract |
-| `employment_status` | Active / On Leave / Terminated |
-| `hire_date` | Date of joining |
-| `pay_period_start/end` | Biweekly pay period |
-| `annual_salary` | Base annual salary |
-| `hourly_rate` | Derived hourly rate |
-| `hours_worked` | Hours in this pay period |
-| `gross_pay` | Pre-deduction pay |
-| `federal_tax` | Federal income tax withheld |
-| `state_tax` | State income tax withheld |
-| `social_security` | FICA Social Security (6.2%) |
-| `medicare` | Medicare deduction (1.45%) |
-| `health_insurance_deduction` | Health plan premium |
-| `retirement_401k` | 401(k) contribution |
-| `total_deductions` | Sum of all deductions |
-| `net_pay` | Take-home pay |
-| `ytd_gross_pay` | Year-to-date gross pay |
-
+## 📊 Dataset — US Payroll Data
 ---
 
 ## 🚀 How to Run the Project
